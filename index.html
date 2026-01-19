@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>CBT AUTOPILOT LEVEL 10</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<style>
+:root{
+  --bg:#000;
+  --card:#0c0c0c;
+  --line:#222;
+  --text:#fff;
+  --muted:#777;
+  --accent:#16f28b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto;
+  display:flex;justify-content:center;
+}
+.app{
+  width:100vw;max-width:420px;height:100vh;
+  padding:16px;display:flex;flex-direction:column;
+}
+.hook{
+  font-size:22px;font-weight:800;line-height:1.2;
+}
+.sub{font-size:12px;color:var(--muted)}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px;
+  margin-top:12px;
+  animation:fade .3s ease;
+}
+.option{
+  border:1px solid #333;
+  padding:12px;
+  border-radius:10px;
+  margin-top:10px;
+}
+.option:active{background:#111;transform:scale(.98)}
+.hidden{display:none}
+.lock{filter:blur(3px);opacity:.4}
+.cta{
+  margin-top:16px;
+  border:2px solid var(--accent);
+  padding:14px;
+  border-radius:12px;
+  text-align:center;
+  font-weight:800;
+  color:var(--accent);
+}
+.progress{height:4px;background:#111;border-radius:3px;overflow:hidden;margin:8px 0}
+.bar{height:100%;width:0;background:var(--accent);transition:.3s}
+.badge{
+  display:inline-block;
+  border:1px solid #333;
+  padding:4px 8px;
+  border-radius:8px;
+  font-size:11px;
+  margin-top:6px;
+}
+.footer{
+  margin-top:auto;
+  font-size:11px;
+  color:#555;
+  text-align:center;
+}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="hook" id="hookText"></div>
+  <div class="sub">CBT AUTOPILOT MODE</div>
+
+  <div class="progress"><div class="bar" id="bar"></div></div>
+
+  <div class="card" id="qBox"></div>
+  <div class="card hidden" id="resultBox"></div>
+
+  <div class="footer">LEVEL 10 • CBTLearning Engine</div>
+</div>
+
+<script>
+// =======================
+// AUTOPILOT DATA
+// =======================
+
+const hooks=[
+  "Kamu tidak salah karena bodoh. Tapi karena cara berpikirmu dibajak.",
+  "Tes ini bukan soal pintar. Ini audit otak.",
+  "Kalau kamu yakin, justru di situ jebakannya.",
+  "Ini bukan soal. Ini cermin.",
+  "Cara berpikirmu lebih penting dari jawabanmu.",
+  "Otakmu sering berbohong tanpa kamu sadar."
+];
+
+const ctas=[
+  "Laporan lengkap caramu berpikir ada di bio",
+  "Ini cuma preview. Versi lengkap ada di bio",
+  "Audit lengkapnya ada di bio",
+  "Profil berpikirmu yang asli ada di bio",
+  "Buka versi PRO di bio"
+];
+
+const POOL=[
+{q:"Semua A adalah B. Semua B adalah C. Maka…",o:["Semua A adalah C","Semua C adalah A","Sebagian A bukan C","Tidak bisa"],c:0,domain:"Deduktif",trap:"Overconfidence"},
+{q:"Jika P maka Q. Q salah. Maka…",o:["P benar","P salah","Tak bisa","Q benar"],c:1,domain:"Logika",trap:"Reversal Error"},
+{q:"Semua dokter pintar. Budi pintar. Maka…",o:["Budi dokter","Budi bukan dokter","Tak bisa","Budi sukses"],c:2,domain:"Fallacy",trap:"False Cause"},
+{q:"Jika hujan maka basah. Basah. Maka…",o:["Hujan","Tidak hujan","Tak bisa","Pasti hujan"],c:2,domain:"Fallacy",trap:"Affirming Consequent"},
+{q:"Tak ada X yang Y. Semua Z adalah X. Maka…",o:["Tak ada Z yang Y","Semua Y Z","Sebagian Z Y","Tak bisa"],c:0,domain:"Deduktif",trap:"Scope Confusion"}
+];
+
+// =======================
+// AUTOPILOT ENGINE
+// =======================
+
+let picked = POOL[Math.floor(Math.random()*POOL.length)];
+let hook = hooks[Math.floor(Math.random()*hooks.length)];
+let ctaText = ctas[Math.floor(Math.random()*ctas.length)];
+let answered=false;
+
+const qBox=document.getElementById("qBox");
+const resultBox=document.getElementById("resultBox");
+const bar=document.getElementById("bar");
+
+document.getElementById("hookText").innerText = hook;
+
+function load(){
+  let h=`<b>Soal Hari Ini</b><br>${picked.q}`;
+  picked.o.forEach((x,i)=>{
+    h+=`<div class="option" onclick="answer(${i})">${String.fromCharCode(65+i)}. ${x}</div>`;
+  });
+  qBox.innerHTML=h;
+}
+load();
+
+function answer(i){
+  if(answered) return;
+  answered=true;
+  bar.style.width="100%";
+  showResult(i);
+}
+
+function showResult(i){
+  qBox.innerHTML="⏳ Menganalisis cara berpikirmu…";
+
+  setTimeout(()=>{
+    const correct = i===picked.c;
+
+    resultBox.classList.remove("hidden");
+    resultBox.innerHTML=`
+      <b>Preview Laporan</b><br><br>
+
+      <span class="badge">Domain: ${picked.domain}</span><br><br>
+
+      <b>Status:</b><br>
+      ${correct ? "Struktur logikamu stabil" : "Bias terdeteksi: <b>"+picked.trap+"</b>"}<br><br>
+
+      <div class="lock">
+        1. Domain & Bahasa Soal<br>
+        2. Inti Kompetensi<br>
+        3. Penalaranmu<br>
+        4. Audit Meta Reasoning<br>
+        5. Analisa Opsi<br>
+        6. Kalibrasi Keyakinan<br>
+        7. Insight Kunci
+      </div>
+
+      <div class="cta" onclick="goPro()">
+        🔓 ${ctaText}
+      </div>
+    `;
+  },800);
+}
+
+function goPro(){
+  alert("Simulasi: redirect ke produk PRO");
+  // window.location.href = "https://link-di-bio-kamu.com";
+}
+</script>
+</body>
+</html>
